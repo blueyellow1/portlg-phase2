@@ -7,7 +7,8 @@
     "compile": "hardhat compile",
     "test": "hardhat test",
     "deploy:testnet": "hardhat run scripts/deploy-phase2.js --network portaldotV3Testnet",
-    "state:testnet": "hardhat run scripts/check-state.js --network portaldotV3Testnet"
+    "state:testnet": "hardhat run scripts/check-state.js --network portaldotV3Testnet",
+    "state:phase1": "hardhat run scripts/check-phase1-state.js --network portaldotV3Testnet"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

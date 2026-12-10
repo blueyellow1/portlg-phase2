@@ -26,7 +26,7 @@ Built by Team Wilkris for the Portaldot Hackathon 2026.
 | Network | PortalDOT V3 Testnet, chain ID `420420777` |
 | Explorer | https://scanner-testnet-v3.portaldot.dev |
 
-The transaction above is the contract-creation transaction (not a `protectedAction()` call). The same record is stored in [`legacy/phase1/deployments/portaldotV3Testnet.json`](legacy/phase1/deployments/portaldotV3Testnet.json), and the source is in [`contracts/legacy/PORTLGGuardLiteV3.sol`](contracts/legacy/PORTLGGuardLiteV3.sol).
+The transaction above is the contract-creation transaction (not a `protectedAction()` call). The same record is stored in [`legacy/phase1/deployments/portaldotV3Testnet.json`](legacy/phase1/deployments/portaldotV3Testnet.json), and the source is in [`contracts/legacy/PORTLGGuardLiteV3.sol`](contracts/legacy/PORTLGGuardLiteV3.sol). A working demo dashboard for this deployed contract is in [`legacy/phase1/dashboard/index.html`](legacy/phase1/dashboard/index.html); the original Phase 1 docs are in [`legacy/phase1/docs/`](legacy/phase1/docs/). Verify the live contract with `npm run state:phase1`.
 
 ## Phase 2 deployment
 
@@ -69,12 +69,13 @@ contracts/
 frontend/index.html           MetaMask interface (single file, no build step)
 scripts/
   deploy-phase2.js            deploy + write deployments/*.json
-  check-state.js              read owner / paused / token / price
+  check-state.js              Phase 2: read owner / paused / token / price
+  check-phase1-state.js       Phase 1: read the live deployed contract
 test/
   PORTLGGuardLiteV3.test.js   Phase 1 regression tests
   PORTLGPhase2.test.js        Phase 2 tests
 docs/                         architecture, deployment, scope, security, testing
-legacy/phase1/                Phase 1 deployment record
+legacy/phase1/                Phase 1 deployment record, dashboard and docs
 .github/workflows/test.yml    CI: tests + compile on every push
 ```
 
