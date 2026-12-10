@@ -82,6 +82,8 @@ docs/                            build guide, architecture, testing, deployment 
 
 ## Quick start
 
+Requires **Node.js 22 or newer** (Hardhat's native engine does not load on Node 20).
+
 ```bash
 npm install
 npm test               # both test suites
