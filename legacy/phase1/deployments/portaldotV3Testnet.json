@@ -1,0 +1,17 @@
+{
+  "name": "PORTLGGuardLiteV3",
+  "network": "Portaldot V3 Testnet",
+  "chainId": 420420777,
+  "vm": "EVM",
+  "contractAddress": "0xfF1642fb94cf1ef12BAfaE0810C084B3ff8A83e8",
+  "transactionHash": "0x07dfcdb3c279c776d559338311dc7caafc6224cb64bb2eb6d35f54f972fdfbc1",
+  "blockNumber": 827231,
+  "blockHash": "0xa5cb63461286704649d62ab2dbc9c9c618ccb0c9008b631737a84764bb8db816",
+  "deployer": "0x3702E34a1EE693E25a1B9D7Debf52152761875B8",
+  "owner": "0x3702E34a1EE693E25a1B9D7Debf52152761875B8",
+  "constructor": "PORTLGGuardLiteV3",
+  "transactionCostReportedByRemix": "6825079743876678",
+  "totalTpotUsedOnDeployment": "43.8087",
+  "status": "Transaction mined and execution completed",
+  "deployedWith": "Remix IDE + MetaMask"
+}
