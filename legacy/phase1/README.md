@@ -1,0 +1,2 @@
+# PORTLG Phase 1 (preserved reference)
+This folder contains the Phase 1 baseline material carried forward from the supplied ZIP. The historical PortalDOT V3 Testnet deployment is recorded in `deployments/portaldotV3Testnet.json`. It is not the Phase 2 deployment. Phase 2 code lives at the repository root.
