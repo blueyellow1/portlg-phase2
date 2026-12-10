@@ -1,0 +1,17 @@
+{
+  "name": "portlg-phase2",
+  "version": "2.0.0",
+  "description": "PORTLG Phase 2: POT subscriptions, on-chain action credits and funded rewards on PortalDOT EVM.",
+  "license": "MIT",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:testnet": "hardhat run scripts/deploy-phase2.js --network portaldotV3Testnet",
+    "state:testnet": "hardhat run scripts/check-state.js --network portaldotV3Testnet"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "hardhat": "^2.22.0"
+  }
+}
