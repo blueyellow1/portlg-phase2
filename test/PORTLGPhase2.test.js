@@ -32,4 +32,61 @@ describe("PORTLGPhase2", function () {
   it("updates subscription price and reward",async()=>{const f=await loadFixture(deploy);await f.app.setSubscriptionPrice(e("12"));await f.app.setRewardPerAction(e("0.2"));expect(await f.app.subscriptionPrice()).eq(e("12"));expect(await f.app.rewardPerAction()).eq(e("0.2"));});
   it("exposes PortalDOT bridge URL",async()=>{const f=await loadFixture(deploy);expect(await f.app.bridgeUrl()).eq("https://bridge.portaldot.dev/");});
   it("transfers ownership",async()=>{const f=await loadFixture(deploy);await f.app.transferOwnership(f.alice.address);expect(await f.app.owner()).eq(f.alice.address);await expect(f.app.pause()).to.be.revertedWith("Not owner");await f.app.connect(f.alice).pause();});
+
+  describe("edge cases and guards", function () {
+    it("rejects a second subscription from the same account", async () => {
+      const f = await loadFixture(active);
+      await expect(f.app.connect(f.alice).subscribe()).to.be.revertedWith("Already subscribed");
+    });
+    it("rejects renewal while more than 200 credits remain", async () => {
+      const f = await loadFixture(active);
+      await expect(f.app.connect(f.alice).renewSubscription()).to.be.revertedWith("Credits remain");
+    });
+    it("rejects renewal from an account that never subscribed", async () => {
+      const f = await loadFixture(deploy);
+      await expect(f.app.connect(f.bob).renewSubscription()).to.be.revertedWith("Not subscribed");
+    });
+    it("blocks subscription while paused", async () => {
+      const f = await loadFixture(deploy);
+      await f.app.pause();
+      await expect(f.app.connect(f.alice).subscribe()).to.be.revertedWith("PORTLG paused");
+    });
+    it("blocks reward claims while paused", async () => {
+      const f = await loadFixture(active);
+      await f.app.connect(f.alice).protectedAction();
+      await f.app.pause();
+      await expect(f.app.connect(f.alice).getPotRewards()).to.be.revertedWith("PORTLG paused");
+    });
+    it("accrues no reward when rewardPerAction is zero", async () => {
+      const f = await loadFixture(deploy);
+      await f.app.setRewardPerAction(0);
+      await f.app.connect(f.alice).subscribe();
+      await f.app.connect(f.alice).protectedAction();
+      expect((await f.app.accountStatus(f.alice.address)).pendingRewards).eq(0);
+    });
+    it("keeps pending rewards when the reward pool cannot pay the claim", async () => {
+      const f = await loadFixture(active);
+      await f.app.setRewardPerAction(e("1000")); // larger than the 100 POT pool
+      await f.app.connect(f.alice).protectedAction();
+      await expect(f.app.connect(f.alice).getPotRewards()).to.be.revertedWith("POT transfer failed");
+      expect((await f.app.accountStatus(f.alice.address)).pendingRewards).eq(e("1000"));
+    });
+    it("rejects a zero token address and a zero price in the constructor", async () => {
+      const f = await loadFixture(deploy);
+      await expect(ethers.deployContract("PORTLGPhase2", [ethers.ZeroAddress, 1, 0])).to.be.revertedWith("Invalid POT token");
+      await expect(ethers.deployContract("PORTLGPhase2", [f.alice.address, 0, 0])).to.be.revertedWith("Price is zero");
+    });
+    it("validates top-up arguments", async () => {
+      const f = await loadFixture(active);
+      await expect(f.app.authorizeCreditTopUp(ethers.ZeroAddress, 100)).to.be.revertedWith("Invalid account");
+      await expect(f.app.authorizeCreditTopUp(f.alice.address, 0)).to.be.revertedWith("No credits");
+      await expect(f.app.authorizeCreditTopUp(f.bob.address, 100)).to.be.revertedWith("Not subscribed");
+    });
+    it("reports the action as locked in accountStatus when paused", async () => {
+      const f = await loadFixture(active);
+      expect((await f.app.accountStatus(f.alice.address)).actionUnlocked).eq(true);
+      await f.app.pause();
+      expect((await f.app.accountStatus(f.alice.address)).actionUnlocked).eq(false);
+    });
+  });
 });
