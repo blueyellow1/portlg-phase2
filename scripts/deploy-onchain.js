@@ -55,7 +55,7 @@ async function main() {
 
   const dir = path.join(__dirname, "..", "deployments");
   fs.mkdirSync(dir, { recursive: true });
-  const out = path.join(dir, `${network.name}-phase2.json`);
+  const out = path.join(dir, `${network.name}-onchain.json`);
   fs.writeFileSync(out, JSON.stringify(record, null, 2) + "\n");
   console.log("PORTLGPhase2:", record.contractAddress);
   console.log("Contract-creation tx:", record.transactionHash);

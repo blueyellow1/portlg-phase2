@@ -1,14 +1,15 @@
 {
-  "name": "portlg-phase2",
+  "name": "portlg",
   "version": "2.0.0",
-  "description": "PORTLG Phase 2: POT subscriptions, on-chain action credits and funded rewards on PortalDOT EVM.",
+  "description": "PORTLG Phase 2: pause/unpause guardrail on Portaldot V3 Testnet with a wallet dashboard (subscription, credits, daily rewards) plus an on-chain subscription contract.",
   "license": "MIT",
   "scripts": {
     "compile": "hardhat compile",
     "test": "hardhat test",
-    "deploy:testnet": "hardhat run scripts/deploy-phase2.js --network portaldotV3Testnet",
+    "deploy:testnet": "hardhat run scripts/deploy.js --network portaldotV3Testnet",
     "state:testnet": "hardhat run scripts/check-state.js --network portaldotV3Testnet",
-    "state:phase1": "hardhat run scripts/check-phase1-state.js --network portaldotV3Testnet"
+    "deploy:onchain": "hardhat run scripts/deploy-onchain.js --network portaldotV3Testnet",
+    "state:onchain": "hardhat run scripts/check-onchain-state.js --network portaldotV3Testnet"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

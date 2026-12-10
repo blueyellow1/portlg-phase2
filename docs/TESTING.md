@@ -1,13 +1,49 @@
 # Testing
 
-Run `npm test` (Hardhat, in-process network, no wallet or testnet funds needed).
+Run everything:
 
-| Suite | File | Covers |
-|---|---|---|
-| Phase 1 regression | `test/PORTLGGuardLiteV3.test.js` | ownership, pause/unpause, `protectedAction`, bridge URL, `transferOwnership` |
-| Phase 2 | `test/PORTLGPhase2.test.js` | subscription transfer and 1,000 credits, one credit per action, lock at 200, owner top-up, POT renewal, reward accrual and claim, pause, price/reward config, ownership |
-| Phase 2 edge cases | same file, "edge cases and guards" | double subscribe, early renewal, paused subscribe/claim, zero reward, underfunded reward pool, constructor and top-up argument checks |
+```bash
+npm install
+npx hardhat test
+```
 
-`MockPOT` is test-only and must never be used as a production token.
+Test file: `test/PORTLGGuardLiteV3.test.js` (Hardhat, Mocha, Chai, ethers v6).
 
-CI (`.github/workflows/test.yml`) runs `npm test` and `npm run compile` on every push and pull request.
+## Test cases
+
+**Deployment**
+1. Sets the deployer as owner
+2. Starts unpaused
+3. Exposes the Portaldot Bridge link (`BRIDGE_URL` and `bridgeUrl()`)
+
+**protectedAction**
+4. Any user can call it while active and it emits `ProtectedActionExecuted`
+5. The owner can call it too
+6. Reverts for everyone while paused (`PORTLG is paused`)
+
+**pause / unpause**
+7. Owner can pause and `Paused` is emitted
+8. Owner can unpause and `Unpaused` is emitted
+9. `protectedAction` works again after unpause
+10. Non-owner cannot pause (`Not contract owner`)
+11. Non-owner cannot unpause (`Not contract owner`)
+12. Cannot pause twice (`Already paused`)
+13. Cannot unpause when not paused (`Not paused`)
+
+**transferOwnership**
+14. Moves ownership to the new owner
+15. New owner can pause; old owner loses the right
+16. Rejects the zero address (`Invalid address`)
+17. Rejects calls from a non-owner
+
+## Running against the live testnet (read-only)
+
+```bash
+npm run state:testnet
+```
+
+This reads `owner()`, `paused()` and `bridgeUrl()` from the deployed contract without sending a transaction.
+
+## Recording results
+
+After running the suite, paste the terminal output in the pull request or in this file under a "Latest run" heading so reviewers can see the result.

@@ -16,4 +16,4 @@
 - `protectedAction()` is a gated demonstration hook until the actual guarded operation is integrated.
 - The frontend stores only public contract configuration in localStorage; access and credits are read from the contract.
 
-Phase 1 source is kept separately at `contracts/legacy/PORTLGGuardLiteV3.sol` and its deployment record under `legacy/phase1/`; that deployment is historical, not the Phase 2 deployment.
+The deployed pause/unpause contract is `contracts/PORTLGGuardLiteV3.sol` (record in `deployments/portaldotV3Testnet.json`). This on-chain subscription contract, `PORTLGPhase2`, is a tested extension that has not been deployed yet.

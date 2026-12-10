@@ -1,115 +1,109 @@
-# PORTLG Phase 2
+# PORTLG (Phase 2)
 
-**PORTLG is a smart-contract guardrail for the PortalDOT EVM.** A protected action can be switched off instantly by the owner (pause), and in Phase 2 it is also gated by an on-chain POT subscription with a metered credit balance, so access and usage are enforced by the contract rather than by a website.
+**PORTLG is a pause/unpause guardrail smart contract with a wallet dashboard, live on the PortalDOT V3 Testnet (EVM).** The contract owner can switch a protected action off for everyone in one transaction, and users run that action from a bilingual (English / Swahili) wallet dashboard with a free-credit tier, a tPOT subscription, daily rewards and a leaderboard.
 
 Built by Team Wilkris for the Portaldot Hackathon 2026.
 
-## Summary
+## Live deployment
 
-| | Phase 1 | Phase 2 |
-|---|---|---|
-| Contract | `PORTLGGuardLiteV3` | `PORTLGPhase2` |
-| What it does | Owner can pause/unpause; `protectedAction()` runs only while active | Everything in Phase 1, plus POT subscription, credit metering, rewards pool |
-| Access control | Owner only for pause/unpause | Owner controls + per-user subscription and credits checked in Solidity |
-| Payment | none | POT (ERC-20) `approve` + `transferFrom` |
-| Status | Deployed and verified on PortalDOT V3 Testnet | Code, tests, deploy script and frontend complete; see [Phase 2 deployment](#phase-2-deployment) |
-
-## Phase 1 deployment (PortalDOT V3 Testnet)
-
-| Item | Value |
+| | |
 |---|---|
 | Contract | `PORTLGGuardLiteV3` |
 | Address | `0xfF1642fb94cf1ef12BAfaE0810C084B3ff8A83e8` |
 | Contract-creation transaction | `0x07dfcdb3c279c776d559338311dc7caafc6224cb64bb2eb6d35f54f972fdfbc1` |
-| Block | 827231 |
+| Block | `827231` |
+| Block hash | `0xa5cb63461286704649d62ab2dbc9c9c618ccb0c9008b631737a84764bb8db816` |
 | Deployer / owner | `0x3702E34a1EE693E25a1B9D7Debf52152761875B8` |
-| Network | PortalDOT V3 Testnet, chain ID `420420777` |
+| Network | PortalDOT V3 Testnet, chain ID `420420777`, RPC `https://test-evm-rpc-v3.portaldot.dev` |
+| Deploy cost (as reported by Remix) | 43.8087 tPOT |
 | Explorer | https://scanner-testnet-v3.portaldot.dev |
+| Bridge | https://bridge.portaldot.dev/ |
 
-The transaction above is the contract-creation transaction (not a `protectedAction()` call). The same record is stored in [`legacy/phase1/deployments/portaldotV3Testnet.json`](legacy/phase1/deployments/portaldotV3Testnet.json), and the source is in [`contracts/legacy/PORTLGGuardLiteV3.sol`](contracts/legacy/PORTLGGuardLiteV3.sol). A working demo dashboard for this deployed contract is in [`legacy/phase1/dashboard/index.html`](legacy/phase1/dashboard/index.html); the original Phase 1 docs are in [`legacy/phase1/docs/`](legacy/phase1/docs/). Verify the live contract with `npm run state:phase1`.
+The transaction hash above is the contract-creation transaction, not a `protectedAction()` call. Machine-readable copy: [`deployments/portaldotV3Testnet.json`](deployments/portaldotV3Testnet.json). Full record: [`docs/DEPLOYMENT_RECORD.md`](docs/DEPLOYMENT_RECORD.md).
 
-## Phase 2 deployment
+## Try it in two minutes
 
-Phase 2 has not been deployed yet. When it is, the deploy script writes `deployments/portaldotV3Testnet-phase2.json` and prints the contract address and the contract-creation transaction hash; they are recorded here:
+1. Open `frontend/index.html` in a browser with MetaMask (or host the file on any static host such as Netlify Drop; it is a single file).
+2. Click **Connect Wallet**. If you are on the wrong network the page says so, and **Switch network** adds PortalDOT V3 Testnet in one click.
+3. Click **Run Protected Action** and approve the transaction. The activity list links the transaction on the explorer, where you will see a `ProtectedActionExecuted` event from your address.
+4. As the owner wallet, use **Pause contract**. Run the action again: it reverts with `PORTLG is paused`. **Unpause contract** restores it.
 
-| Item | Value |
+No wallet needed to verify the deployment: `npm install && npm run state:testnet` reads `owner()`, `paused()` and `bridgeUrl()` from the live contract.
+
+## What is on-chain and what is not
+
+| Feature | Where it runs |
 |---|---|
-| Contract | `PORTLGPhase2` |
-| Address | _to be filled after deployment_ |
-| Contract-creation transaction | _to be filled after deployment_ |
+| `pause()`, `unpause()`, `protectedAction()`, `transferOwnership()`, `bridgeUrl()` | **On-chain**, enforced by `PORTLGGuardLiteV3` |
+| Owner-only pause controls, paused/active state | **On-chain**, read live by the dashboard |
+| Free credits (1,000), lock at 200, subscription period | **In the browser** (`localStorage`) |
+| Subscription payment | A real tPOT transfer to the treasury address set in the dashboard `CONFIG` |
+| Daily gift box, likes, shares, comments, points | **In the browser** |
+| Leaderboard | Demo rows (labelled "demo") plus your own score |
+| Points to tPOT payout | **Recorded in the browser only.** Real payouts need a treasury service |
 
-## How Phase 2 works
+The dashboard says this in its own messages. Browser-side state can be cleared by the user, so it is a product demo, not enforcement. Moving subscription, credits and rewards on-chain is what the next-step contract below does.
 
-1. The user approves the POT token and calls `subscribe()`. The contract pulls the subscription price and grants **1,000 credits**.
-2. Each successful `protectedAction()` consumes **one credit**.
-3. When credits reach **200**, `protectedAction()` locks. The user can `renewSubscription()` with POT, or the operator can add credits with `authorizeCreditTopUp()` after an external payment has been verified.
-4. Each action can accrue a POT reward (`rewardPerAction`). Users claim it with `getPotRewards()`, paid from the contract's funded POT balance.
-5. The owner can `pause()` everything instantly, change price and reward, and transfer ownership.
+## Next step: on-chain subscription (tested, not deployed)
 
-All of these checks run in Solidity. The frontend only displays state read from the contract.
+[`contracts/PORTLGPhase2.sol`](contracts/PORTLGPhase2.sol) moves the subscription and credit rules into Solidity: POT ERC-20 `approve` + `transferFrom` subscription, 1,000 credits, one credit per action, lock at 200, owner-authorised top-ups after external payment, a funded POT rewards pool, pause and ownership controls. It has its own tests and frontend ([`frontend/onchain-subscription.html`](frontend/onchain-subscription.html)) and docs ([`docs/onchain-subscription/`](docs/onchain-subscription/)). It is **not deployed**, because it needs an official POT ERC-20 address.
 
 ## Why it matters (commercial case)
 
 This is a proposed model, not a claim of existing revenue.
 
-- **Problem.** Teams that ship contracts today usually have either no emergency stop, or a stop that anyone with the admin key can flip with no usage accounting. Paid on-chain services also meter access off-chain, which the user cannot verify.
-- **Offer.** A drop-in, auditable pattern: emergency pause plus pay-per-use credits that are enforced and visible on-chain.
-- **Revenue model.** Subscription in POT (price set by the owner), credit top-ups paid by a payment provider and credited by the operator, and an optional reward pool that returns POT to active users to drive engagement.
-- **Why PortalDOT.** Payments and rewards are denominated in the network's own token, which creates direct demand for POT and keeps the whole loop on one chain.
-- **What is still needed for production.** The real guarded operation behind `protectedAction()`, a payment-provider integration for top-ups, multisig ownership, and an independent audit (see [`docs/SECURITY.md`](docs/SECURITY.md)).
+- **Problem.** Teams shipping contracts often have no emergency stop, or a stop with no usage accounting. Paid on-chain services usually meter access off-chain where users cannot verify it.
+- **Offer.** A small, auditable pattern: an emergency pause plus pay-per-use credits, with a wallet front end that makes the paid tier, the free tier and rewards understandable to ordinary users.
+- **Revenue model.** Subscription in tPOT/POT, credit top-ups, and a rewards pool that returns tokens to active users to drive engagement.
+- **Why PortalDOT.** Payments and rewards are in the network's own token, which creates direct demand for it and keeps the loop on one chain; the official bridge brings users in from BSC.
+- **Needed for production.** On-chain credit accounting (the next-step contract), a payout service for rewards, multisig ownership and an independent audit. See [`docs/onchain-subscription/SECURITY.md`](docs/onchain-subscription/SECURITY.md).
 
 ## Repository layout
 
 ```
 contracts/
-  PORTLGPhase2.sol            Phase 2 contract
-  interfaces/IERC20Minimal.sol
-  legacy/PORTLGGuardLiteV3.sol  Phase 1 contract (deployed)
-  mocks/MockPOT.sol           test/demo-only ERC-20
-frontend/index.html           MetaMask interface (single file, no build step)
-scripts/
-  deploy-phase2.js            deploy + write deployments/*.json
-  check-state.js              Phase 2: read owner / paused / token / price
-  check-phase1-state.js       Phase 1: read the live deployed contract
+  PORTLGGuardLiteV3.sol          deployed contract
+  PORTLGPhase2.sol               on-chain subscription contract (not deployed)
+  interfaces/, mocks/            ERC-20 interface, test-only MockPOT
+frontend/
+  index.html                     wallet dashboard for the deployed contract
+  onchain-subscription.html      UI for PORTLGPhase2
 test/
-  PORTLGGuardLiteV3.test.js   Phase 1 regression tests
-  PORTLGPhase2.test.js        Phase 2 tests
-docs/                         architecture, deployment, scope, security, testing
-legacy/phase1/                Phase 1 deployment record, dashboard and docs
-.github/workflows/test.yml    CI: tests + compile on every push
+  PORTLGGuardLiteV3.test.js      17 tests, deployed contract
+  PORTLGPhase2.test.js           26 tests, on-chain subscription contract
+scripts/
+  deploy.js, check-state.js      deploy / read the PORTLGGuardLiteV3 contract
+  deploy-onchain.js, check-onchain-state.js   same for PORTLGPhase2
+deployments/                     deployment records (JSON)
+docs/                            build guide, architecture, testing, deployment record,
+                                 cross-chain example; onchain-subscription/ for PORTLGPhase2
+.github/workflows/test.yml       CI: compile + test on every push
 ```
 
 ## Quick start
 
 ```bash
 npm install
-npm test            # Phase 1 + Phase 2 test suites
+npm test               # both test suites
 npm run compile
+npm run state:testnet  # read the live contract (no gas)
 ```
 
-### Deploy to PortalDOT V3 Testnet
+Deploy your own copy of the guardrail (throwaway testnet wallet only):
 
 ```bash
-cp .env.example .env
-# set PRIVATE_KEY and SUBSCRIPTION_PRICE_WEI, then either:
-#   POT_TOKEN_ADDRESS=<official POT ERC-20>     (preferred)
-#   DEPLOY_DEMO_TOKEN=true                      (testnet demo only; deploys MockPOT)
+cp .env.example .env   # set PRIVATE_KEY
 npm run deploy:testnet
 ```
 
-Network: PortalDOT V3 Testnet, chain ID `420420777`, RPC `https://test-evm-rpc-v3.portaldot.dev`. Full steps are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
-
-### Frontend
-
-Open `frontend/index.html` in a browser with MetaMask (or host it as a static site), paste the deployed `PORTLGPhase2` address and connect. The page asks MetaMask to switch to (or add) PortalDOT V3 Testnet and warns if the wallet is on another network.
+To use the dashboard with your own deployment, edit the `CONFIG` block at the top of the script in `frontend/index.html` (`CONTRACT`, `TREASURY`).
 
 ## Honest limits
 
-- The contract takes payment in a POT **ERC-20**. It does not process USD or card payments; a `$0.99` top-up needs a payment provider and a trusted operator calling `authorizeCreditTopUp`.
-- `MockPOT` is a test token with an open `mint()`. It is only for tests and testnet demos.
-- Rewards are paid from the contract's own POT balance; fund the pool before setting a non-zero reward.
-- `protectedAction()` is a gated demonstration hook until a real guarded operation is wired in.
-- No independent audit is claimed. See [`docs/PHASE2_SCOPE.md`](docs/PHASE2_SCOPE.md) and [`docs/SECURITY.md`](docs/SECURITY.md).
+- No independent audit is claimed.
+- Credits, points and the subscription period in the dashboard live in the user's browser; only pause/unpause/protectedAction and tPOT payments are on-chain.
+- Reward payouts are not automated.
+- An earlier contract (`PORTLGuardLite`) was deployed once on the same network and is unused; `PORTLGGuardLiteV3` above is the one in use.
 
 ## License
 

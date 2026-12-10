@@ -1,7 +1,15 @@
+// Read-only check of the deployed contract (no transaction, no gas).
+// Usage: npm run state:testnet
 const { ethers } = require("hardhat");
+
+const ADDRESS = process.env.PORTLG_ADDRESS || "0xfF1642fb94cf1ef12BAfaE0810C084B3ff8A83e8";
+
 async function main() {
- const address=process.env.PORTLG_PHASE2_ADDRESS; if(!address) throw new Error("Set PORTLG_PHASE2_ADDRESS.");
- const app=await ethers.getContractAt("PORTLGPhase2",address);
- console.log({owner:await app.owner(),paused:await app.paused(),potToken:await app.potToken(),subscriptionPrice:(await app.subscriptionPrice()).toString(),rewardPerAction:(await app.rewardPerAction()).toString()});
+  const guard = await ethers.getContractAt("PORTLGGuardLiteV3", ADDRESS);
+  console.log("Contract:", ADDRESS);
+  console.log("owner():     ", await guard.owner());
+  console.log("paused():    ", await guard.paused());
+  console.log("bridgeUrl(): ", await guard.bridgeUrl());
 }
-main().catch(e=>{console.error(e);process.exitCode=1;});
+
+main().catch((e) => { console.error(e); process.exitCode = 1; });
